@@ -1,6 +1,6 @@
 ---
 name: handdraw-animation
-description: 把用户提供或新写的中文口播稿、逐幕母图、人物/动物/物体/卡通形象、配音或参考视频制作成横版或竖版手绘解释动画。优先复用当前任务已有资源，缺什么才补什么；通过语义分区、SVG 遮罩、笔尖同轨迹运动、MiniMax 逐字配音、字幕和拼片形成真实逐笔绘制效果。适用于制作、续做、修复手绘口播动画；强制在全部逐幕口播稿与母图完成后等待用户审核，再制作约 15 秒样片并再次等待审核，获批后才制作完整视频。不要用于默认小黑人火柴人动画，那属于 stickman-animation。
+description: 把用户提供或新写的中文口播稿、逐幕母图、人物/动物/物体/卡通形象、配音或参考视频制作成横版或竖版手绘解释动画，并在完整视频通过内部质检后输出同画风的平台封面。优先复用当前任务已有资源，缺什么才补什么；通过语义分区、SVG 遮罩、笔尖同轨迹运动、MiniMax 逐字配音、字幕和拼片形成真实逐笔绘制效果。适用于制作、续做、修复手绘口播动画；强制在全部逐幕口播稿与母图完成后等待用户审核，再制作约 15 秒样片并再次等待审核，获批后才制作完整视频和封面。不要用于默认小黑人火柴人动画，那属于 stickman-animation。
 ---
 
 # 手绘动画
@@ -16,6 +16,7 @@ description: 把用户提供或新写的中文口播稿、逐幕母图、人物/
 5. 不把完整母图做成淡入淡出的 PPT。每幕必须从空白纸或明确允许的底层开始，墨迹只在笔尖经过处单调累积。
 6. 凭证只从环境变量或系统钥匙串读取。报告中把 key、token、密码写成 `[REDACTED]`。
 7. 使用宿主已有的视频工具。若项目采用 HyperFrames，先读取该宿主的 HyperFrames 核心、动画和命令行技能；若不可用，使用等价的可寻址时间线、SVG 遮罩和渲染器实现同一契约。
+8. 完整视频通过内部质检后必须输出一张同画风封面。封面沿用暖纸、钢笔线稿、单一强调色和强标题层级，但内容必须来自当前视频，不得把示例封面的标题或对象机械复用到新项目。
 
 ## 初始化与恢复
 
@@ -28,7 +29,7 @@ python3 <skill目录>/scripts/workflow_state.py status --project-root <项目目
 
 若状态文件已存在，只读取并恢复，不要重新初始化或跳过待审批阶段。状态真源为项目根目录的 `.handdraw-workflow.json`。
 
-开始制作前完整读取 [references/workflow.md](references/workflow.md)。进入测绘前完整读取 [references/measurement-and-motion.md](references/measurement-and-motion.md)。进入字幕、渲染和质检前完整读取 [references/subtitles-and-qc.md](references/subtitles-and-qc.md)。
+开始制作前完整读取 [references/workflow.md](references/workflow.md)。进入测绘前完整读取 [references/measurement-and-motion.md](references/measurement-and-motion.md)。进入字幕、渲染和质检前完整读取 [references/subtitles-and-qc.md](references/subtitles-and-qc.md)。完整视频质检通过后、生成封面前完整读取 [references/cover.md](references/cover.md)。
 
 ## 阶段 1：资源盘点、分段与母图
 
@@ -144,7 +145,7 @@ python3 <skill目录>/scripts/workflow_state.py approve \
 
 用户要求修改时，只返修样片涉及的母图、测绘、手部运动、字幕或配音；重新提交审批门 B。
 
-## 阶段 3：完整视频
+## 阶段 3：完整视频与封面
 
 先验证：
 
@@ -161,14 +162,17 @@ python3 <skill目录>/scripts/workflow_state.py require \
 4. 验证字幕无重叠、无断词孤儿卡、无空底板。
 5. 运行工程检查并渲染高质量 MP4。
 6. 从最终 MP4 抽取逐幕边界帧、接触表并完成人耳检查。
-7. 写入质检报告、视频规格和 SHA-256；只有验证通过后才声明完成。
+7. 写入质检报告、视频规格和 SHA-256。
+8. 按 [references/cover.md](references/cover.md) 从当前视频的标题、获批母图和最终画面生成一张平台适配封面；校验标题文字、比例、缩略图可读性和画风一致性。
+9. 只有最终 MP4、质检报告和封面图都验证通过后才声明完成。
 
-最终 MP4 与质检报告都存在后，记录完成状态：
+最终 MP4、质检报告与封面图都存在后，记录完成状态：
 
 ```bash
 python3 <skill目录>/scripts/workflow_state.py complete \
   --project-root <项目目录> \
   --artifact <最终MP4> --artifact <质检报告> \
+  --cover <最终封面图> \
   --note <最终验证摘要>
 ```
 
@@ -185,6 +189,8 @@ python3 <skill目录>/scripts/workflow_state.py complete \
 - 画面区块与当前口播没有语义关系。
 - 配音仍使用估算时间。
 - 字幕同帧重叠、词语断开、空底板停留。
+- 封面标题含错字、乱码或在缩略图中无法辨认。
+- 封面复用了无关旧项目的主体、标题或视觉对象。
 - 最终检查的 MP4 与准备交付的文件不是同一份产物。
 
 ## 完成定义
@@ -194,6 +200,7 @@ python3 <skill目录>/scripts/workflow_state.py complete \
 - 用户对逐幕口播稿和母图的明确批准记录。
 - 用户对 15 秒样片的明确批准记录。
 - 完整高质量 MP4。
+- 一张与当前视频内容、母图和目标平台一致的最终封面图。
 - 最终 MP4 的边界抽帧、接触表和内部质检报告。
 - 可复现的项目文件、真实音频时间与最终文件哈希。
 

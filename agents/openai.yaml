@@ -1,4 +1,4 @@
 interface:
   display_name: "手绘动画"
-  short_description: "从用户母图与口播稿制作分阶段人工审核的手绘解释动画"
-  default_prompt: "使用 $handdraw-animation，根据我提供的母图和口播稿，先完成逐幕审核，再制作 15 秒样片。"
+  short_description: "分阶段制作手绘解释动画，并交付统一风格封面"
+  default_prompt: "使用 $handdraw-animation，根据我提供的母图和口播稿完成两次审核、完整视频和发布封面。"

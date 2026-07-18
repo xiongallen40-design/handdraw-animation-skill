@@ -2,7 +2,7 @@
 
 # Handdraw Animation Skill
 
-把用户提供的口播稿、逐幕母图、人物/动物/物体参考图、配音或现有工程，制作成带真实持笔手、语义测绘、字幕和配音的手绘解释动画。
+把用户提供的口播稿、逐幕母图、人物/动物/物体参考图、配音或现有工程，制作成带真实持笔手、语义测绘、字幕、配音和统一发布封面的手绘解释动画。
 
 这不是全自动视频生成器。工作流在两个关键节点强制停止，让用户先判断内容和画面，再决定是否继续投入制作。
 
@@ -52,7 +52,9 @@
     ↓
 拼片、字幕、渲染与内部质检
     ↓
-完整视频
+生成并校验同画风平台封面
+    ↓
+完整视频 + 封面
 ```
 
 ### 审批门 A：逐幕口播稿与母图
@@ -79,6 +81,12 @@
 - 母图审美、配音和字幕是否合格。
 
 用户明确批准后，Agent 才能批量制作完整视频。
+
+### 最终封面
+
+最终 MP4 通过内部质检后，Skill 会为主发布平台输出一张封面。固定识别系统是暖象牙纸、钢笔线稿、一个克制强调色、强标题和充足留白；标题与主题插画必须来自当前视频。仓库中的参考图只用于锁定质感和层级，不能把其中的具体文字和物件机械复用到新视频。
+
+未指定平台时默认制作 3:4 抖音封面；以 B 站为主时默认使用 16:9。文字、比例、缩略图可读性和最终文件路径未验证前，工作流不能标记为完成。
 
 ## 支持的用户资源
 
@@ -179,7 +187,7 @@ Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
 - `ready-for-sample`：可以制作 15 秒样片。
 - `awaiting-sample-approval`：等待用户审核样片。
 - `ready-for-full-video`：可以制作完整视频。
-- `complete`：完整视频与内部质检均已完成。
+- `complete`：完整视频、内部质检与平台封面均已完成。
 
 即使切换 Codex、Claude Code、Hermes 或重新开始会话，也可以根据状态文件恢复流程。
 
@@ -200,12 +208,14 @@ Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
 - [资源与审批流程](references/workflow.md)
 - [测绘与手部运动](references/measurement-and-motion.md)
 - [字幕与内部质检](references/subtitles-and-qc.md)
+- [统一手绘封面](references/cover.md)
 
 ## 依赖
 
 - Python 3
 - FFmpeg / FFprobe
 - 可生成可寻址时间线和 SVG 遮罩动画的视频工具
+- 可生成或排版最终封面的图像工具
 - MiniMax 账号仅在需要生成配音时使用
 
 如果宿主支持 HyperFrames，可以使用 HyperFrames 和 GSAP 实现测绘与拼片；也可以使用具备等价能力的其他渲染器。
@@ -223,10 +233,13 @@ Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
 handdraw-animation-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
+├── assets/
+│   └── cover-style-reference.png
 ├── references/
 │   ├── workflow.md
 │   ├── measurement-and-motion.md
-│   └── subtitles-and-qc.md
+│   ├── subtitles-and-qc.md
+│   └── cover.md
 └── scripts/
     ├── workflow_state.py
     ├── minimax_tts.py
@@ -236,7 +249,7 @@ handdraw-animation-skill/
     └── extract_boundary_sheets.py
 ```
 
-`SKILL.md` 是执行入口；`references/` 保存详细制作契约；`scripts/` 提供审批状态、配音、测绘、字幕和边界抽帧验证工具。
+`SKILL.md` 是执行入口；`assets/` 保存可复用的封面风格参考；`references/` 保存详细制作契约；`scripts/` 提供审批状态、配音、测绘、字幕和边界抽帧验证工具。
 
 ## License
 

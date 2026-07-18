@@ -2,7 +2,7 @@
 
 # Handdraw Animation Skill
 
-Turn a voiceover script, scene master images, character or object references, existing narration, or an existing video project into a hand-drawn explainer animation with a real drawing hand, semantic reveal mapping, captions, and voiceover.
+Turn a voiceover script, scene master images, character or object references, existing narration, or an existing video project into a hand-drawn explainer animation with a real drawing hand, semantic reveal mapping, captions, voiceover, and a matching platform cover.
 
 This is deliberately not a fully autonomous video generator. The workflow stops at two critical approval gates so the user can judge the script, artwork, motion, voice, and captions before more production work begins.
 
@@ -52,7 +52,9 @@ Extend the approved standard to every scene
     ↓
 Assemble, caption, render, and run internal QC
     ↓
-Final video
+Generate and verify the matching platform cover
+    ↓
+Final video + cover
 ```
 
 ### Gate A: script and master images
@@ -79,6 +81,12 @@ The user reviews:
 - Whether the master art, voice, and captions are good enough.
 
 The agent may scale production to the full video only after explicit approval.
+
+### Final cover
+
+After the final MP4 passes internal QC, the skill produces one cover for the primary publishing platform. The fixed visual system uses warm ivory paper, pen-and-ink illustration, one restrained accent color, a strong headline, and generous whitespace. The headline and illustration must come from the current video; the bundled reference is a style guide, not a content template.
+
+The default is a 3:4 Douyin cover. A Bilibili-first project uses 16:9 unless the user specifies another format. The workflow cannot be marked complete until the cover text, ratio, thumbnail readability, and file path are verified.
 
 ## Supported user-provided assets
 
@@ -171,7 +179,7 @@ The project-level `.handdraw-workflow.json` records progress across agents and s
 - `ready-for-sample`: the sample may be produced.
 - `awaiting-sample-approval`: waiting for Gate B.
 - `ready-for-full-video`: full production may begin.
-- `complete`: the final video and internal QC are complete.
+- `complete`: the final video, internal QC, and platform cover are complete.
 
 Codex, Claude Code, and Hermes can resume the same workflow from this state file.
 
@@ -192,12 +200,14 @@ Detailed contracts:
 - [Asset and approval workflow](references/workflow.md)
 - [Semantic mapping and hand motion](references/measurement-and-motion.md)
 - [Captions and internal QC](references/subtitles-and-qc.md)
+- [Unified cover system](references/cover.md)
 
 ## Requirements
 
 - Python 3
 - FFmpeg and FFprobe
 - A renderer capable of addressable timelines and SVG mask animation
+- An image generator or compositing tool for the final cover
 - A MiniMax account only when narration generation is needed
 
 HyperFrames and GSAP are supported when available, but an equivalent renderer may implement the same contract.
@@ -215,10 +225,13 @@ HyperFrames and GSAP are supported when available, but an equivalent renderer ma
 handdraw-animation-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
+├── assets/
+│   └── cover-style-reference.png
 ├── references/
 │   ├── workflow.md
 │   ├── measurement-and-motion.md
-│   └── subtitles-and-qc.md
+│   ├── subtitles-and-qc.md
+│   └── cover.md
 └── scripts/
     ├── workflow_state.py
     ├── minimax_tts.py
@@ -228,7 +241,7 @@ handdraw-animation-skill/
     └── extract_boundary_sheets.py
 ```
 
-`SKILL.md` is the execution entry point. `references/` contains the detailed production contracts. `scripts/` provides approval state, narration, mapping, caption, and boundary-frame validation tools.
+`SKILL.md` is the execution entry point. `assets/` contains the reusable cover style reference. `references/` contains the detailed production contracts. `scripts/` provides approval state, narration, mapping, caption, and boundary-frame validation tools.
 
 ## License
 

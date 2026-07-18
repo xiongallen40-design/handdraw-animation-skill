@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persist and enforce the two human approval gates for handdraw-animation."""
+"""Enforce two approval gates and final video-plus-cover delivery."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def state_path(project_root: str) -> Path:
 
 def blank_state() -> dict:
     return {
-        "version": 1,
+        "version": 2,
         "skill": "handdraw-animation",
         "phase": "intake",
         "updated_at": now(),
@@ -41,6 +41,7 @@ def blank_state() -> dict:
         "delivery": {
             "status": "not-complete",
             "artifacts": [],
+            "cover": None,
             "completed_at": None,
             "note": None,
         },
@@ -174,9 +175,13 @@ def command_complete(args: argparse.Namespace) -> None:
         details = ", ".join(f"{gate}={data['gates'][gate]['status']}" for gate in blocked)
         raise SystemExit(f"blocked: completion requires both approvals; {details}")
     artifacts = normalize_artifacts(path.parent, args.artifact)
+    cover = normalize_artifacts(path.parent, [args.cover])[0]
+    if Path(cover).suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+        raise SystemExit(f"cover must be a PNG, JPEG, or WebP image: {cover}")
     data["delivery"] = {
         "status": "complete",
         "artifacts": artifacts,
+        "cover": cover,
         "completed_at": now(),
         "note": args.note.strip(),
     }
@@ -212,6 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
     complete = sub.add_parser("complete")
     complete.add_argument("--project-root", required=True)
     complete.add_argument("--artifact", action="append", required=True)
+    complete.add_argument("--cover", required=True)
     complete.add_argument("--note", default="")
     return parser
 
