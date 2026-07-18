@@ -1,125 +1,121 @@
+**English** | [简体中文](README.zh-CN.md)
+
 # Handdraw Animation Skill
 
-把用户提供的口播稿、逐幕母图、人物/动物/物体参考图、配音或现有工程，制作成带真实持笔手、语义测绘、字幕和配音的手绘解释动画。
+Turn a voiceover script, scene master images, character or object references, existing narration, or an existing video project into a hand-drawn explainer animation with a real drawing hand, semantic reveal mapping, captions, and voiceover.
 
-这不是全自动视频生成器。工作流在两个关键节点强制停止，让用户先判断内容和画面，再决定是否继续投入制作。
+This is deliberately not a fully autonomous video generator. The workflow stops at two critical approval gates so the user can judge the script, artwork, motion, voice, and captions before more production work begins.
 
-## 它解决什么问题
+## What problem it solves
 
-普通的“手绘动画”经常只是几张完整图片依次淡入，或者让一只手在画面上机械移动，远处的图像却自行出现。
+Many so-called hand-drawn animations are only complete images fading in one after another. Sometimes a hand moves mechanically across the frame while artwork appears somewhere else.
 
-本 Skill 使用另一套约束：
+This skill enforces a different contract:
 
-- 每幕从空白纸面开始。
-- 完整母图始终保持静止，动画只推进语义遮罩。
-- 墨迹只在笔尖经过的位置出现。
-- 持笔手与显影遮罩共用同一条路径和时间进度。
-- 已经画出的内容持续保留，不会先出现、变白、再刷回来。
-- 每个绘制区块对应当时的口播内容。
-- 用户没有批准关键节点时，工作流不能继续。
+- Every scene begins on blank paper.
+- The approved master image remains static; only semantic masks are animated.
+- New ink appears only where the pen tip travels.
+- The hand and reveal mask share the same path and time progress.
+- Finished strokes persist instead of appearing, turning white, and being painted again.
+- Every reveal region corresponds to the current spoken idea.
+- The workflow cannot continue past a human approval gate without explicit approval.
 
-## 和火柴人动画 Skill 的区别
+## Different from the Stickman Animation Skill
 
-`handdraw-animation` 与 `stickman-animation` 是两个独立 Skill。
+`handdraw-animation` and `stickman-animation` are separate skills.
 
-| Skill | 默认画面 | 适用场景 |
+| Skill | Default visual | Best for |
 |---|---|---|
-| `handdraw-animation` | 精致的逐幕手绘母图，支持人物、动物、物体、卡通形象、信息图和复杂场景 | 需要较高审美、逐幕构图和真实手绘测绘的视频 |
-| `stickman-animation` | 默认小黑人或用户指定的简化主体 | 结构更简单的火柴人解释动画 |
+| `handdraw-animation` | Polished scene-specific master illustrations, including people, animals, objects, cartoons, diagrams, and complex scenes | Videos that need higher visual quality, designed compositions, and realistic hand-drawn mapping |
+| `stickman-animation` | A default black stick figure or a simplified user-provided subject | Simpler stick-figure explainer animations |
 
-手绘动画 Skill 不会调用默认小黑人，也不会修改火柴人动画工程。
+The hand-drawn skill never falls back to the default black stick figure and does not modify stickman projects.
 
-## 工作流程
+## Workflow
 
 ```text
-盘点用户资源
+Inventory user-provided assets
     ↓
-分段与逐幕口播稿
+Segment and prepare the scene-by-scene voiceover script
     ↓
-生成或整理全部逐幕母图
+Generate or organize every scene master image
     ↓
-[审批门 A] 用户审核口播稿 + 全部母图
-    ↓ 批准后
-正式配音 + 逐字时间 + 语义测绘
+[Gate A] User reviews the complete script and all master images
+    ↓ approved
+Generate final voiceover, word timestamps, and semantic mapping
     ↓
-制作约 15 秒真实样片
+Produce a real 12–15 second sample
     ↓
-[审批门 B] 用户审核动作、审美、配音和字幕
-    ↓ 批准后
-扩展全部场景
+[Gate B] User reviews motion, art, voice, and captions
+    ↓ approved
+Extend the approved standard to every scene
     ↓
-拼片、字幕、渲染与内部质检
+Assemble, caption, render, and run internal QC
     ↓
-完整视频
+Final video
 ```
 
-### 审批门 A：逐幕口播稿与母图
+### Gate A: script and master images
 
-完成全部逐幕口播稿和母图后，Agent 必须停止并展示：
+After all scene scripts and master images are ready, the agent must stop and present:
 
-- 完整逐幕口播稿。
-- 每幕母图。
-- 语义对象与口播关键词的对应关系。
-- 全部母图接触表或逐张预览。
+- The complete scene-by-scene voiceover script.
+- Every scene master image.
+- The mapping between semantic objects and spoken keywords.
+- A contact sheet or individually viewable master images.
 
-用户明确批准后，才能生成正式配音、语义测绘和 15 秒样片。
+Final narration, semantic mapping, and sample animation may begin only after explicit user approval.
 
-### 审批门 B：15 秒样片
+### Gate B: 15-second sample
 
-样片必须使用正式母图、正式配音、真实逐字时间、正式字幕、真实持笔手和最终测绘方式，不能使用简化占位动画。
+The sample must use final master images, final narration, real word timestamps, final captions, the real hand asset, and the production reveal implementation. Placeholder motion does not count.
 
-用户需要审核：
+The user reviews:
 
-- 笔尖是否贴着新增墨迹。
-- 手是否具有抖动、停顿、回描、提笔和换位。
-- 每个对象是否对应当前口播。
-- 新幕是否从空白纸开始。
-- 母图审美、配音和字幕是否合格。
+- Whether the pen tip follows the new ink.
+- Whether the hand includes tremor, hesitation, retracing, lifting, and travel.
+- Whether each object matches the current spoken idea.
+- Whether each new scene begins on blank paper.
+- Whether the master art, voice, and captions are good enough.
 
-用户明确批准后，Agent 才能批量制作完整视频。
+The agent may scale production to the full video only after explicit approval.
 
-## 支持的用户资源
+## Supported user-provided assets
 
-Skill 会先盘点已有资源，缺什么才生成什么。
+The skill inventories what already exists and generates only what is missing.
 
-| 用户已有资源 | Skill 的处理方式 |
+| Available input | Behavior |
 |---|---|
-| 只有文章或主题 | 改写口播、分幕并生成母图 |
-| 已有完整口播稿 | 保留观点，只做必要的分幕和口播流畅度处理 |
-| 已有部分母图 | 沿用合格图片，只补缺失场景 |
-| 已有全部母图 | 先检查一致性和可测绘性，不擅自重画 |
-| 已有主体参考图 | 保留核心识别特征并用于所有场景 |
-| 已有配音 | 优先复用，并提取或读取逐字时间 |
-| 已有参考视频 | 拆解其动作规律，不直接复制无关素材 |
-| 已有视频工程 | 恢复当前阶段，只做必要修改 |
+| Article or topic only | Rewrite for narration, segment scenes, and create master images |
+| Complete voiceover script | Preserve the argument; make only necessary segmentation or spoken-language edits |
+| Some master images | Reuse acceptable images and create only missing scenes |
+| All master images | Audit consistency and mappability before changing anything |
+| Subject reference image | Preserve its identifying features across all scenes |
+| Existing narration | Reuse it and read or derive word-level timing |
+| Reference video | Analyze its motion behavior without copying unrelated assets |
+| Existing video project | Restore the current stage and make the minimum necessary changes |
 
-当前任务上传或明确指定的资源优先。Skill 不会擅自从其他旧项目借用人物、母图、配音或持笔手。
+Assets uploaded or explicitly selected for the current request always take priority. The skill must not borrow characters, images, voices, or hands from unrelated older projects.
 
-## 安装
+## Installation
 
-### 多端共用一份真源（推荐）
-
-先克隆到通用 Skills 目录：
+### One source shared by multiple agents (recommended)
 
 ```bash
 mkdir -p ~/.agents/skills ~/.codex/skills ~/.claude/skills ~/.hermes/skills
 git clone https://github.com/xiongallen40-design/handdraw-animation-skill.git \
   ~/.agents/skills/handdraw-animation
-```
 
-再为不同宿主建立入口：
-
-```bash
 ln -s ~/.agents/skills/handdraw-animation ~/.codex/skills/handdraw-animation
 ln -s ~/.agents/skills/handdraw-animation ~/.claude/skills/handdraw-animation
 ln -s ~/.agents/skills/handdraw-animation ~/.hermes/skills/handdraw-animation
 ```
 
-如果目标位置已经存在同名文件或目录，不要直接覆盖；先确认旧版本是否需要保留。
+Do not overwrite an existing file or directory at one of these target paths. Inspect and preserve the old installation first.
 
-### 只安装到单个宿主
+### Install for one agent only
 
-Codex：
+Codex:
 
 ```bash
 mkdir -p ~/.codex/skills
@@ -127,7 +123,7 @@ git clone https://github.com/xiongallen40-design/handdraw-animation-skill.git \
   ~/.codex/skills/handdraw-animation
 ```
 
-Claude Code：
+Claude Code:
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -135,7 +131,7 @@ git clone https://github.com/xiongallen40-design/handdraw-animation-skill.git \
   ~/.claude/skills/handdraw-animation
 ```
 
-Hermes：
+Hermes:
 
 ```bash
 mkdir -p ~/.hermes/skills
@@ -143,79 +139,77 @@ git clone https://github.com/xiongallen40-design/handdraw-animation-skill.git \
   ~/.hermes/skills/handdraw-animation
 ```
 
-## 使用方式
-
-可以直接提供资源并说明目标：
+## Usage
 
 ```text
-使用 handdraw-animation，把这篇口播稿制作成横版手绘动画。
-我已经上传了主体参考图，请先完成逐幕口播稿和母图，等我确认后再做样片。
+Use handdraw-animation to turn this script into a horizontal hand-drawn video.
+I have attached a subject reference. Finish the scene scripts and all master images,
+then wait for my approval before producing the sample.
 ```
 
 ```text
-使用 handdraw-animation。口播稿和前四幕母图已经完成，沿用这些资源并补齐后面的母图。
-不要直接做完整视频，先提交全部口播和母图给我审核。
+Use handdraw-animation. The script and the first four scene masters are complete.
+Reuse them, create only the missing masters, and submit the full Gate A review package.
 ```
 
 ```text
-使用 handdraw-animation，继续这个现有工程。先读取 .handdraw-workflow.json，告诉我现在停在哪个审批门。
+Continue this existing hand-drawn project. Read .handdraw-workflow.json first
+and tell me which approval gate is currently blocking progress.
 ```
 
-在 Codex 中也可以显式写成：
+In Codex, the skill can also be invoked explicitly:
 
 ```text
-使用 $handdraw-animation，根据我上传的母图和口播稿制作视频。
+Use $handdraw-animation with the master images and voiceover script I attached.
 ```
 
-## 审批状态
+## Persistent approval state
 
-Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
+The project-level `.handdraw-workflow.json` records progress across agents and sessions.
 
-常见状态：
+- `awaiting-script-masters-approval`: waiting for Gate A.
+- `ready-for-sample`: the sample may be produced.
+- `awaiting-sample-approval`: waiting for Gate B.
+- `ready-for-full-video`: full production may begin.
+- `complete`: the final video and internal QC are complete.
 
-- `awaiting-script-masters-approval`：等待用户审核口播稿和母图。
-- `ready-for-sample`：可以制作 15 秒样片。
-- `awaiting-sample-approval`：等待用户审核样片。
-- `ready-for-full-video`：可以制作完整视频。
-- `complete`：完整视频与内部质检均已完成。
+Codex, Claude Code, and Hermes can resume the same workflow from this state file.
 
-即使切换 Codex、Claude Code、Hermes 或重新开始会话，也可以根据状态文件恢复流程。
+## Motion quality contract
 
-## 动画质量约束
+- A visual may lead its keyword by 0–350 ms but should not noticeably lag.
+- Reveal paths use roughly 2–3 px of controlled roughness.
+- Starts and endings are slightly slower, with natural hesitation in the middle.
+- The hand lifts before traveling to the next object.
+- The drawing hand and reveal mask must use the same path.
+- The first 1.1 seconds of every scene must be sampled at 0.1-second intervals.
+- Only one caption group may be visible at a time.
+- The caption plate must disappear with its text.
+- Final judgment must come from the delivered MP4, not an editor preview.
 
-- 画面可以比对应关键词提前 0–350ms，不能明显落后。
-- 路径加入约 2–3px 的轻微抖动。
-- 起笔、收笔稍慢，中段存在自然停顿。
-- 换对象时先提笔，再移动到下一笔起点。
-- 手和遮罩必须共用同一条路径。
-- 每幕首帧和前 1.1 秒需要连续抽帧检查。
-- 字幕同一时刻只能显示一组。
-- 字幕底板必须随文字一起消失。
-- 最终判断必须来自交付 MP4，而不是工程预览截图。
+Detailed contracts:
 
-详细规则：
+- [Asset and approval workflow](references/workflow.md)
+- [Semantic mapping and hand motion](references/measurement-and-motion.md)
+- [Captions and internal QC](references/subtitles-and-qc.md)
 
-- [资源与审批流程](references/workflow.md)
-- [测绘与手部运动](references/measurement-and-motion.md)
-- [字幕与内部质检](references/subtitles-and-qc.md)
-
-## 依赖
+## Requirements
 
 - Python 3
-- FFmpeg / FFprobe
-- 可生成可寻址时间线和 SVG 遮罩动画的视频工具
-- MiniMax 账号仅在需要生成配音时使用
+- FFmpeg and FFprobe
+- A renderer capable of addressable timelines and SVG mask animation
+- A MiniMax account only when narration generation is needed
 
-如果宿主支持 HyperFrames，可以使用 HyperFrames 和 GSAP 实现测绘与拼片；也可以使用具备等价能力的其他渲染器。
+HyperFrames and GSAP are supported when available, but an equivalent renderer may implement the same contract.
 
-## 安全
+## Security
 
-- MiniMax key、token 和密码不得写入项目、Skill、日志或 GitHub。
-- 凭证只从环境变量或系统钥匙串读取。
-- 不自动接管用户账户或发布平台。
-- 本地生成 MP4 不等于已经发布；真实发布需要平台链接或数据证明。
+- Never commit MiniMax keys, tokens, or passwords to a project, skill, log, or GitHub repository.
+- Read credentials only from environment variables or the system keychain.
+- Do not automatically take over user accounts or publishing platforms.
+- A local MP4 is a delivery artifact, not proof of publication.
 
-## 仓库结构
+## Repository layout
 
 ```text
 handdraw-animation-skill/
@@ -234,4 +228,8 @@ handdraw-animation-skill/
     └── extract_boundary_sheets.py
 ```
 
-`SKILL.md` 是执行入口；`references/` 保存详细制作契约；`scripts/` 提供审批状态、配音、测绘、字幕和边界抽帧验证工具。
+`SKILL.md` is the execution entry point. `references/` contains the detailed production contracts. `scripts/` provides approval state, narration, mapping, caption, and boundary-frame validation tools.
+
+## License
+
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 `xiongallen40-design`.
