@@ -16,6 +16,8 @@ This skill enforces a different contract:
 - The approved master image remains static; only semantic masks are animated.
 - New ink appears only where the pen tip travels.
 - The hand and reveal mask share the same path and time progress.
+- A two-anchor hand rig keeps both the pen tip and the off-screen body source physically coherent. Right hands enter from the bottom or bottom-right by default; left hands mirror this behavior.
+- Entry and exit are solved from `forearm_exit_anchor + entry_edge`, not a fixed left-side offset. At 30fps, first contact takes 8–16 frames.
 - Finished strokes persist instead of appearing, turning white, and being painted again.
 - Every reveal region corresponds to the current spoken idea.
 - The workflow cannot continue past a human approval gate without explicit approval.
@@ -65,6 +67,7 @@ After all scene scripts and master images are ready, the agent must stop and pre
 - Every scene master image.
 - The mapping between semantic objects and spoken keywords.
 - A contact sheet or individually viewable master images.
+- The selected hand rig card with the pen-tip anchor, forearm-exit anchor, direction arrow, and center/corner previews.
 
 Final narration, semantic mapping, and sample animation may begin only after explicit user approval.
 
@@ -76,6 +79,7 @@ The user reviews:
 
 - Whether the pen tip follows the new ink.
 - Whether the hand includes tremor, hesitation, retracing, lifting, and travel.
+- Whether the forearm remains connected to the configured bottom edge or lower corner instead of floating inside the frame.
 - Whether each object matches the current spoken idea.
 - Whether each new scene begins on blank paper.
 - Whether the master art, voice, and captions are good enough.
@@ -104,6 +108,8 @@ The skill inventories what already exists and generates only what is missing.
 | Existing video project | Restore the current stage and make the minimum necessary changes |
 
 Assets uploaded or explicitly selected for the current request always take priority. The skill must not borrow characters, images, voices, or hands from unrelated older projects.
+
+When neither the request nor the current project supplies a usable hand, the repository includes an optional default C-style low side-grip marker hand. Copy the asset and rig into the project, keep the bundled originals unchanged, and include its rig card in Gate A. A user-selected hand always takes priority.
 
 ## Installation
 
@@ -190,6 +196,9 @@ Codex, Claude Code, and Hermes can resume the same workflow from this state file
 - Starts and endings are slightly slower, with natural hesitation in the middle.
 - The hand lifts before traveling to the next object.
 - The drawing hand and reveal mask must use the same path.
+- The pen-tip anchor and new-ink front must remain within 4px by default.
+- The first visible hand pixels must enter from the configured bottom edge or lower corner over 8–16 frames; an unapproved left- or top-edge entry fails QC.
+- A visible forearm cutoff may not float entirely inside the canvas.
 - The first 1.1 seconds of every scene must be sampled at 0.1-second intervals.
 - Only one caption group may be visible at a time.
 - The caption plate must disappear with its text.
@@ -204,7 +213,7 @@ Detailed contracts:
 
 ## Requirements
 
-- Python 3
+- Python 3 with Pillow (`python3 -m pip install pillow`) for hand-rig validation
 - FFmpeg and FFprobe
 - A renderer capable of addressable timelines and SVG mask animation
 - An image generator or compositing tool for the final cover
@@ -226,7 +235,10 @@ handdraw-animation-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
 ├── assets/
-│   └── cover-style-reference.png
+│   ├── cover-style-reference.png
+│   ├── default-hand-c-side-grip.png
+│   ├── default-hand-c-side-grip-rig.json
+│   └── default-hand-c-side-grip-rig-card.png
 ├── references/
 │   ├── workflow.md
 │   ├── measurement-and-motion.md
@@ -236,12 +248,13 @@ handdraw-animation-skill/
     ├── workflow_state.py
     ├── minimax_tts.py
     ├── validate_measurements.py
+    ├── validate_hand_rig.py
     ├── validate_reveal_html.py
     ├── validate_caption_groups.py
     └── extract_boundary_sheets.py
 ```
 
-`SKILL.md` is the execution entry point. `assets/` contains the reusable cover style reference. `references/` contains the detailed production contracts. `scripts/` provides approval state, narration, mapping, caption, and boundary-frame validation tools.
+`SKILL.md` is the execution entry point. `assets/` contains the reusable cover style reference and optional default hand rig. `references/` contains the detailed production contracts. `scripts/` provides approval state, narration, hand-rig, mapping, caption, and boundary-frame validation tools.
 
 ## License
 

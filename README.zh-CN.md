@@ -16,6 +16,8 @@
 - 完整母图始终保持静止，动画只推进语义遮罩。
 - 墨迹只在笔尖经过的位置出现。
 - 持笔手与显影遮罩共用同一条路径和时间进度。
+- 双锚点手部 rig 同时约束笔尖和画外人体来源。右手默认从底部或右下进入，左手镜像处理。
+- 入场和退场由 `forearm_exit_anchor + entry_edge` 求解，不再使用从左侧平移的固定偏移；30fps 下用 8–16 帧完成首次接触。
 - 已经画出的内容持续保留，不会先出现、变白、再刷回来。
 - 每个绘制区块对应当时的口播内容。
 - 用户没有批准关键节点时，工作流不能继续。
@@ -65,6 +67,7 @@
 - 每幕母图。
 - 语义对象与口播关键词的对应关系。
 - 全部母图接触表或逐张预览。
+- 包含笔尖锚点、前臂出口锚点、方向箭头和中心/四角预览的手部 rig 检查卡。
 
 用户明确批准后，才能生成正式配音、语义测绘和 15 秒样片。
 
@@ -76,6 +79,7 @@
 
 - 笔尖是否贴着新增墨迹。
 - 手是否具有抖动、停顿、回描、提笔和换位。
+- 前臂是否持续连接配置的底边或下角，而不是完整悬浮在画面内部。
 - 每个对象是否对应当前口播。
 - 新幕是否从空白纸开始。
 - 母图审美、配音和字幕是否合格。
@@ -104,6 +108,8 @@ Skill 会先盘点已有资源，缺什么才生成什么。
 | 已有视频工程 | 恢复当前阶段，只做必要修改 |
 
 当前任务上传或明确指定的资源优先。Skill 不会擅自从其他旧项目借用人物、母图、配音或持笔手。
+
+当当前请求和项目都没有可用持笔手时，仓库提供一个可选的 C 型低位侧握马克笔。使用时把资产和 rig 复制到项目，保持仓库原件不变，并把 rig 检查卡放入审批门 A；用户选择的其他手型始终优先。
 
 ## 安装
 
@@ -198,6 +204,9 @@ Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
 - 起笔、收笔稍慢，中段存在自然停顿。
 - 换对象时先提笔，再移动到下一笔起点。
 - 手和遮罩必须共用同一条路径。
+- 笔尖锚点到新增墨迹前沿默认不超过 4px。
+- 第一批手部像素必须在 8–16 帧内从配置的底边或下角进入；未经批准从左边或上边进入直接判退。
+- 可见的前臂截口不得完整悬浮在画布内部。
 - 每幕首帧和前 1.1 秒需要连续抽帧检查。
 - 字幕同一时刻只能显示一组。
 - 字幕底板必须随文字一起消失。
@@ -212,7 +221,7 @@ Skill 使用项目根目录的 `.handdraw-workflow.json` 保存状态。
 
 ## 依赖
 
-- Python 3
+- Python 3；手部 rig 校验需要 Pillow（`python3 -m pip install pillow`）
 - FFmpeg / FFprobe
 - 可生成可寻址时间线和 SVG 遮罩动画的视频工具
 - 可生成或排版最终封面的图像工具
@@ -234,7 +243,10 @@ handdraw-animation-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
 ├── assets/
-│   └── cover-style-reference.png
+│   ├── cover-style-reference.png
+│   ├── default-hand-c-side-grip.png
+│   ├── default-hand-c-side-grip-rig.json
+│   └── default-hand-c-side-grip-rig-card.png
 ├── references/
 │   ├── workflow.md
 │   ├── measurement-and-motion.md
@@ -244,12 +256,13 @@ handdraw-animation-skill/
     ├── workflow_state.py
     ├── minimax_tts.py
     ├── validate_measurements.py
+    ├── validate_hand_rig.py
     ├── validate_reveal_html.py
     ├── validate_caption_groups.py
     └── extract_boundary_sheets.py
 ```
 
-`SKILL.md` 是执行入口；`assets/` 保存可复用的封面风格参考；`references/` 保存详细制作契约；`scripts/` 提供审批状态、配音、测绘、字幕和边界抽帧验证工具。
+`SKILL.md` 是执行入口；`assets/` 保存可复用的封面风格参考和可选默认手部 rig；`references/` 保存详细制作契约；`scripts/` 提供审批状态、配音、手部 rig、测绘、字幕和边界抽帧验证工具。
 
 ## License
 

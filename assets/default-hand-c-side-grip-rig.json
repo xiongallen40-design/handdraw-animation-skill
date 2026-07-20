@@ -1,0 +1,13 @@
+{
+  "asset": "default-hand-c-side-grip.png",
+  "handedness": "right",
+  "nib_anchor": [0.134, 0.205],
+  "forearm_exit_anchor": [0.847, 0.999],
+  "forearm_asset_edge": "bottom",
+  "entry_edge": "bottom",
+  "entry_frames": 12,
+  "render_width_ratio": 0.45,
+  "dynamic_max_width_ratio": 0.68,
+  "dynamic_width_override_reason": "仅当画面上方对象使 45% 宽度不足以让前臂连接底边或右边时，按锚点几何动态放大，避免悬空截肢。",
+  "nib_ink_tolerance_px": 4
+}
